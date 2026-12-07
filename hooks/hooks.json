@@ -1,0 +1,10 @@
+{
+  "ai-setup-community-pre-tool-guard": {
+    "enabled": true,
+    "PreToolUse": [{"matcher": "run_command|read_file|view_file|edit_file|write_file", "hooks": [{"type": "command", "script": "pre_tool_guard.py", "timeout": 5}]}]
+  },
+  "ai-setup-community-stop-syntax-gate": {
+    "enabled": true,
+    "Stop": [{"hooks": [{"type": "command", "script": "stop_syntax_gate.py", "timeout": 8}]}]
+  }
+}

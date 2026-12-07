@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "bundles": {
+    "core": ["plan-and-deliver", "verification"],
+    "web": ["product-design", "web-art-direction", "creative-web-quality"],
+    "creative-web": ["advanced-web-interaction", "web-art-direction", "creative-web-quality"],
+    "agent": ["agent-reliability", "verification"],
+    "security": ["safe-integrations"],
+    "media": ["video-production"],
+    "business": ["business-documents"]
+  },
+  "profiles": {
+    "export-web": {"description": "Business website and B2B lead generation", "bundles": ["core", "web", "security"]},
+    "ai-app": {"description": "AI applications, agents, automation and SaaS", "bundles": ["core", "agent", "security"]},
+    "commercial-video": {"description": "Brand film, product video and motion design", "bundles": ["core", "media"]},
+    "business-docs": {"description": "Business documents, catalogs and presentations", "bundles": ["core", "business"]}
+  }
+}
