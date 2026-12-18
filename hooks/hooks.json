@@ -5,6 +5,6 @@
   },
   "ai-setup-community-stop-syntax-gate": {
     "enabled": true,
-    "Stop": [{"hooks": [{"type": "command", "script": "stop_syntax_gate.py", "timeout": 8}]}]
+    "Stop": [{"type": "command", "script": "stop_syntax_gate.py", "timeout": 8}]
   }
 }
