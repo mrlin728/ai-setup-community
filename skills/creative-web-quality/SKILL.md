@@ -7,6 +7,9 @@ description: Independently review high-end creative websites for original art di
 
 Review an actual preview against the approved brief and storyboard. The implementer must not be the independent reviewer. Different agents using one model provide separation of duties, not cross-model validation.
 
+## Optional dependencies
+Browser automation, GPU profiling tools and a second agent are optional. A human reviewer can use a local browser and its built-in tools. Record any review or device coverage that remains unavailable. Obtain permission before sharing screenshots or installing tooling.
+
 ## Evidence first
 - Collect screenshots at representative desktop, tablet and mobile sizes, at least 1440px, 768px and 390px widths (adapt to the target audience); include hero, representative sections, interaction states and key conversion flows. Inspect actual rendered pages, not code alone.
 - Exercise navigation, forms using safe fixtures, keyboard/focus, resizing, touch, reduced-motion mode, failed assets, GPU-disabled or static fallback, remount and mobile performance. Confirm no clipping, scroll trap, horizontal overflow, console errors, broken links, inaccessible primary controls or false brand claims.

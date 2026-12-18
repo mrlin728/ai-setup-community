@@ -16,16 +16,14 @@ AI Setup Community is a lightweight, standalone edition of the AI Setup approach
 | Skill bundles | Activate only relevant skills per project, using standard SKILL.md files in .agents/skills. |
 | Project profiles | Start a business website, AI app, commercial video or business document project with workflows, brief and acceptance checklist. |
 | Safety hooks | Optional, experimental Antigravity pre-tool guard and stop-time Python/JSON syntax gate. |
-| Doctor | Checks the source catalog, context budget, basic tools, and initialized project files. |
-| Safe defaults | Dry-run, no credential collection, no automatic dependency installs, no overwriting existing files. |
+| Doctor | Checks catalog and manifest contracts, references, entrypoints, global drift and installed hooks. |
+| Safe defaults | Dry-run, no credential collection, no automatic dependency installs, conflict checks and rollback on write failure. |
 
 ## Quick start
 
-Requirements: Git and Python 3.10+ (use `python` on Windows when appropriate). No account or API keys are required to run the CLI.
+Run from the repository root with Python 3.10+ (use `python` on Windows when appropriate). Git is needed for cloning and the optional Stop gate. The CLI requires no account or API keys.
 
 ```sh
-git clone https://github.com/mrlin728/ai-setup-community.git
-cd ai-setup-community
 python3 ai_setup.py project list
 python3 ai_setup.py skills list
 ```
@@ -40,7 +38,7 @@ python3 ai_setup.py doctor --project /path/to/project
 
 Open that project in Codex or Antigravity. Finish the brief in `.agents/ai-setup/BRIEF.md`, then ask the agent to read the workflow and acceptance checklist. Existing AGENTS.md is preserved; merge the generated `AGENTS-snippet.md` manually if needed.
 
-The installer writes both the Codex AGENTS.md pointer and the Antigravity project rule. Skills are ordinary local project files; there is no network download in the installer. Client recognition varies by version; verify the rules and skills in your agent UI or ask it to read the files directly.
+The installer shares instructions through `AGENTS.md`. A short always-on pointer under `.agents/rules/` avoids repeating the full instructions. Doctor warns about duplicate project rules and Codex overrides. Skills are ordinary local project files; there is no network download in the installer. Client recognition varies by version; verify the rules and skills in your agent UI or ask it to read the files directly.
 
 ## Profiles and on-demand skills
 
@@ -58,11 +56,11 @@ python3 ai_setup.py project init export-web --project /path/to/project --bundle 
 python3 ai_setup.py skills install --bundle agent --project /path/to/another-project --dry-run
 ```
 
-Standalone skill installs are additive; they do not modify an existing profile manifest. Existing project files are preserved on repeat initialization. Review conflicting files manually rather than overwriting them.
+Standalone skill installs are additive and leave the manifest alone. To compare a requested profile or bundle change, repeat `project init` with `--preview-migration` (alias of `--dry-run`). Profile, bundle, manifest or managed file conflicts return nonzero even in preview and block the entire batch. Preserve edited briefs and merge changes manually, or initialize a separate folder for comparison. Existing user-owned `AGENTS.md` is always preserved.
 
 ## Optional global setup
 
-Project-scoped setup is recommended. Global changes are opt-in, previewable, and non-overwriting.
+Project-scoped setup is recommended. Global changes are opt-in. Preview the plan before applying it.
 
 ```sh
 python3 ai_setup.py rules check
@@ -70,7 +68,19 @@ python3 ai_setup.py rules sync --agent all --dry-run
 python3 ai_setup.py rules sync --agent all
 ```
 
-This targets `~/.codex/AGENTS.md` and `~/.gemini/config/rules/ai-setup-community.md`. If a file already exists, it is preserved; review and merge rules manually. You can set `--home` to a temporary existing directory for a sandbox test.
+Targets are `~/.codex/AGENTS.md` and `~/.gemini/config/rules/global-behavior.md`. An absolute `CODEX_HOME` takes precedence for Codex even with `--home`. Unset it or point it inside the sandbox when testing with a temporary home. Review any legacy `ai-setup-community.md` manually to avoid loading both global rules.
+
+`sync_core.py` compares SHA-256 hashes of the last installed version, local file and target. State at `~/.local/state/ai-setup-community/state.json` contains hashed paths and hashes of file contents. Keep this machine-local. A preview never updates it.
+
+| Action | Effect |
+|---|---|
+| CREATE / UNCHANGED | Create a new file or record an exact match as the baseline. |
+| UPGRADE | Update an unmodified installation automatically. |
+| KEEP_LOCAL | Preserve a local edit when the source is unchanged. |
+| CONFLICT | A differing untracked file or divergent edits block the entire sync with a hash summary. Compare and reconcile manually, then rerun. |
+| LOCAL_DELETED | Keep a deletion. Add `--restore-deleted` to restore the current target explicitly. |
+
+Doctor treats absent optional integrations as informational. Missing previously installed rules, drift (including intentional local edits), invalid frontmatter, broken hook installations and missing project files fail validation. Review warnings and confirm discovery in the client.
 
 Experimental native Antigravity hooks (macOS/Linux):
 
@@ -79,7 +89,7 @@ python3 ai_setup.py hooks install --dry-run
 python3 ai_setup.py hooks install
 ```
 
-An existing hooks.json or modified hook script is never overwritten. The hook protocol is adapted from the original setup; compatibility must be checked in your Antigravity version. The guard is **heuristic**, not a security boundary, and syntax checks do not replace the project's tests. Disable the hooks in the client if behavior is unexpected.
+An existing hooks.json or modified hook script is never overwritten. The [native hook contract](https://antigravity.google/docs/hooks/) uses a matcher group for PreToolUse and a flat handler array for Stop. Installation renders local command paths. See [rules](https://antigravity.google/docs/rules/) and confirm compatibility with your client. The guard is **heuristic**, not a security boundary, and syntax checks do not replace the project's tests. Disable the hooks in the client if behavior is unexpected.
 
 ## Architecture
 
@@ -90,6 +100,7 @@ skills/               Original lightweight skill library
 workflows/            Workflow, brief, acceptance per project type
 hooks/                Optional deterministic hook scripts
 ai_setup.py           Dependency-free CLI
+sync_core.py          Three-way planning, baseline state and transactional writes
 tests/                Isolated tests (temporary home/project)
 ```
 
@@ -100,7 +111,8 @@ Community Edition intentionally does not copy third-party skill repositories, pr
 ## Verification
 
 ```sh
-python3 -m unittest discover -s tests -v
+python3 -m unittest discover -s tests -p "test_*.py" -v
+python3 ai_setup.py public-check
 python3 ai_setup.py rules check
 python3 ai_setup.py doctor
 ```

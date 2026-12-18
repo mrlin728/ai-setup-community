@@ -5,6 +5,9 @@ description: Develop original high-end website art direction, creative concepts,
 
 # Web Art Direction
 
+## Optional dependencies
+Figma, image generation, browser automation and the advanced interaction skill are optional. Use approved local tools or a written storyboard. Confirm permissions before uploading client material or using paid services.
+
 ## Start with a creative brief
 - Identify the audience, desired emotion, brand truth, primary conversion, available assets, languages and accessibility needs. Do not fabricate brand claims or customer references.
 - Study 3–5 relevant references to understand principles (editorial rhythm, spatial composition, typography, interaction), not to clone a recognizable interface, design, assets or brand. Keep source and license notes.
